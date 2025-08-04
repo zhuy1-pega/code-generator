@@ -104,7 +104,7 @@ if [[ "$LOCAL_MODULES" = "true" ]]; then
   DOCKERFILE="${ROOT_DIR}"/Dockerfile.local
 fi
 
-if ! docker build \
+if ! docker buildx build \
   --quiet="${QUIET}" \
   -t "${AWS_SERVICE_DOCKER_IMG}" \
   -f "${DOCKERFILE}" \
@@ -117,6 +117,7 @@ if ! docker build \
   --build-arg target_arch="$GOARCH" \
   ${DOCKER_PLATFORM_ARG} \
   --progress plain \
+  --load \
   "${DOCKER_BUILD_CONTEXT}"; then
   exit 2
 fi
