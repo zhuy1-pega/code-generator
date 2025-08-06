@@ -20,13 +20,12 @@ if [ "$GOARCH" != "arm64" ] && [ "$GOARCH" != "amd64" ]; then
   GOARCH="amd64"
 fi
 
-DOCKER_PLATFORM_ARG="--platform linux/$GOARCH"
 
 if [[ $QUIET = "false" ]]; then
   echo "Using $GOARCH platform."
 fi
 
-export DOCKER_BUILDKIT=${DOCKER_BUILDKIT:-1}
+export DOCKER_BUILDKIT=${DOCKER_BUILDKIT:-0}
 
 source "$SCRIPTS_DIR/lib/common.sh"
 
@@ -104,8 +103,7 @@ if [[ "$LOCAL_MODULES" = "true" ]]; then
   DOCKERFILE="${ROOT_DIR}"/Dockerfile.local
 fi
 
-if ! docker buildx build \
-  --quiet="${QUIET}" \
+if ! docker build \
   -t "${AWS_SERVICE_DOCKER_IMG}" \
   -f "${DOCKERFILE}" \
   --build-arg service_alias="${AWS_SERVICE}" \
@@ -115,9 +113,6 @@ if ! docker buildx build \
   --build-arg golang_version="${GOLANG_VERSION}" \
   --build-arg eks_distro_version="${BASE_IMAGE_VERSION}" \
   --build-arg target_arch="$GOARCH" \
-  ${DOCKER_PLATFORM_ARG} \
-  --progress plain \
-  --load \
   "${DOCKER_BUILD_CONTEXT}"; then
   exit 2
 fi
